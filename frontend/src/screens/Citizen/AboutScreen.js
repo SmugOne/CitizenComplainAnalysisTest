@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import Layout from "../../components/Layout";
 
 export default function AboutScreen({ navigation }) {

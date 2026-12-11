@@ -42,8 +42,9 @@ const AGENCY_OPTIONS = [
 export default function ComplaintListScreen({ navigation }) {
   const [activeComplaints, setActiveComplaints] = useState([]);
   const [archivedComplaints, setArchivedComplaints] = useState([]);
-  const [viewMode, setViewMode] = useState("Active"); // "Active" or "Archive"
-  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [viewMode, setViewMode] = useState("Active");
+  const [categoryFilterActive, setCategoryFilterActive] = useState("All");
+  const [categoryFilterArchive, setCategoryFilterArchive] = useState("All");
   const [statusFilterActive, setStatusFilterActive] = useState("All");
   const [statusFilterArchive, setStatusFilterArchive] = useState("All");
   const [loading, setLoading] = useState(true);
@@ -197,8 +198,8 @@ export default function ComplaintListScreen({ navigation }) {
   };
 
   const currentComplaints = viewMode === "Active"
-    ? filterComplaints(activeComplaints, categoryFilter, statusFilterActive, "Active")
-    : filterComplaints(archivedComplaints, categoryFilter, statusFilterArchive, "Archive");
+    ? filterComplaints(activeComplaints, categoryFilterActive, statusFilterActive, "Active")
+    : filterComplaints(archivedComplaints, categoryFilterArchive, statusFilterArchive, "Archive");
 
   const currentStatusOptions = viewMode === "Active" ? STATUS_OPTIONS_ACTIVE : STATUS_OPTIONS_ARCHIVE;
 
@@ -320,27 +321,55 @@ export default function ComplaintListScreen({ navigation }) {
 
             {/* Filters */}
             <View style={styles.filterRow}>
-              <Picker selectedValue={viewMode} style={styles.picker} onValueChange={setViewMode}>
+              {/* Active / Archive */}
+              <Picker
+                selectedValue={viewMode}
+                style={styles.picker}
+                onValueChange={setViewMode}
+              >
                 <Picker.Item label="Active Complaints" value="Active" />
                 <Picker.Item label="Archived Complaints" value="Archive" />
               </Picker>
 
-              <Picker selectedValue={categoryFilter} style={styles.picker} onValueChange={setCategoryFilter}>
+              {/*Category*/}
+              <Picker
+                selectedValue={
+                  viewMode === "Active"
+                    ? categoryFilterActive
+                    : categoryFilterArchive
+                }
+                style={styles.picker}
+                onValueChange={(val) =>
+                  viewMode === "Active"
+                    ? setCategoryFilterActive(val)
+                    : setCategoryFilterArchive(val)
+                }
+              >
                 {CATEGORY_OPTIONS.map((opt) => (
                   <Picker.Item label={opt} value={opt} key={opt} />
                 ))}
               </Picker>
 
+              {/* Status Filter */}
               <Picker
-                selectedValue={viewMode === "Active" ? statusFilterActive : statusFilterArchive}
+                selectedValue={
+                  viewMode === "Active"
+                    ? statusFilterActive
+                    : statusFilterArchive
+                }
                 style={styles.picker}
-                onValueChange={(val) => (viewMode === "Active" ? setStatusFilterActive(val) : setStatusFilterArchive(val))}
+                onValueChange={(val) =>
+                  viewMode === "Active"
+                    ? setStatusFilterActive(val)
+                    : setStatusFilterArchive(val)
+                }
               >
                 {currentStatusOptions.map((opt) => (
                   <Picker.Item label={opt} value={opt} key={opt} />
                 ))}
               </Picker>
             </View>
+
 
             {/* Table */}
             {viewMode === "Active" ? (
@@ -397,7 +426,7 @@ export default function ComplaintListScreen({ navigation }) {
                     const imgUrl = buildImageUrl(imgId);
 
                     return (
-                      <View style={[styles.tableRow, isFlagged && styles.flaggedRow]} key={c.ID}>
+                      <View style={[styles.tableRow, isFlagged && styles.flaggedRow]} key={`${viewMode}-${c.ID}`}>
                         {viewMode === "Active" ? (
                           <>
                             <Text style={[styles.cell, { width: COLUMN_WIDTHS.ID }]}>

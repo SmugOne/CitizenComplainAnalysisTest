@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import Layout from "../../components/Layout";
 import { EXPO_PUBLIC_API_URL } from "@env";
 import { Container, Row, Col, useResponsive } from "../../components/Bootstrap";
